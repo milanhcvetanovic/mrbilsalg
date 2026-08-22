@@ -127,8 +127,12 @@ const cars = [
 // ============================
 function Logo() {
   return (
-    <div className="flex items-center">
-      <img src="/logo.png" alt="MR BILSALG AS Logo" className="h-12 sm:h-14 w-auto object-contain" />
+    <div className="flex items-center gap-3">
+      <img src="/logo.png" alt="MR BILSALG AS Logo" className="h-11 sm:h-13 w-auto object-contain" />
+      <div className="flex flex-col text-left">
+        <span className="text-base sm:text-lg font-black tracking-tight text-white leading-none">MR BILSALG AS</span>
+        <span className="text-[10px] uppercase font-bold text-cyan-400 tracking-wider mt-1">KJØP • SALG • INNBYTE</span>
+      </div>
     </div>
   );
 }
@@ -746,127 +750,97 @@ function Services() {
 function ContactCTA() {
   return (
     <section id="kontakt" className="relative bg-slate-900 py-24">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="relative overflow-hidden rounded-[2.5rem] border border-cyan-500/20 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8 sm:p-14">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(34,211,238,0.15),_transparent_60%)]" />
-          <div className="absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl" />
-
-          <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
-            <div>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(34,211,238,0.06),_transparent_60%)]" />
+      <div className="relative mx-auto max-w-7xl px-6">
+        <div className="overflow-hidden rounded-[2.5rem] border border-cyan-500/20 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8 sm:p-14 shadow-2xl">
+          <div className="grid gap-12 lg:grid-cols-12 items-center">
+            
+            {/* Left: Company & Contact Details */}
+            <div className="lg:col-span-7 flex flex-col justify-center space-y-6 text-left">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-400 w-fit">
+                <Mail className="h-3.5 w-3.5" /> Kontakt
+              </div>
+              
               <h2 className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
-                Klar for din neste bil?{" "}
-                <span className="text-cyan-400">Ta kontakt i dag</span>
+                Kontakt <span className="text-cyan-400">MR BILSALG AS</span>
               </h2>
-              <p className="mt-4 max-w-lg text-slate-300">
-                Uansett om du har spørsmål om en bil, ønsker en verdivurdering
-                eller bare vil snakke med oss - så står vi klare. Vi svarer
-                raskt og drar ingen hemmeligheter.
+              
+              <p className="text-base text-slate-400 max-w-lg leading-relaxed">
+                Ta gjerne kontakt med oss på telefon eller besøk vårt bilutsalg i Stavanger.
               </p>
 
-              <div className="mt-8 space-y-3.5">
-                <a
-                  href="tel:+4746261942"
-                  className="flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:border-cyan-500/40 hover:bg-cyan-500/5"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
-                    <Phone className="h-5 w-5" />
+              <div className="mt-8 space-y-6">
+                {/* Phone */}
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
+                    <Phone className="h-6 w-6" />
                   </div>
                   <div>
-                    <div className="text-xs uppercase tracking-wider text-slate-400">
-                      Ring oss direkte
-                    </div>
-                    <div className="font-bold text-white">+47 462 61 942</div>
-                  </div>
-                  <ArrowRight className="ml-auto h-5 w-5 text-cyan-400" />
-                </a>
-
-                <a
-                  href="mailto:post@mrbilsalg.no"
-                  className="flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:border-cyan-500/40 hover:bg-cyan-500/5"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
-                    <Mail className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-slate-400">
-                      Send oss en e-post
-                    </div>
-                    <div className="font-bold text-white">post@mrbilsalg.no</div>
-                  </div>
-                  <ArrowRight className="ml-auto h-5 w-5 text-cyan-400" />
-                </a>
-
-                <div className="flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
-                    <MapPin className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-slate-400">
-                      Besøksadresse
-                    </div>
-                    <div className="font-bold text-white">
-                      Ta kontakt for oppmøte på verkstedet
-                    </div>
+                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">Telefon</h4>
+                    <p className="mt-1 text-lg font-extrabold text-cyan-400">
+                      <a href="tel:+4746261942" className="hover:underline">+47 462 61 942</a>
+                    </p>
                   </div>
                 </div>
+
+                {/* Address */}
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
+                    <MapPin className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">Besøksadresse</h4>
+                    <p className="mt-1 text-base text-slate-300">
+                      Hillevågsveien 93, 4016 Stavanger
+                    </p>
+                  </div>
+                </div>
+
+                {/* Company Org Info */}
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
+                    <ShieldCheck className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">Foretak & Org.nr</h4>
+                    <p className="mt-1 text-base text-slate-300">
+                      MR BILSALG AS (Org.nr: 932 461 749)
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Actions Button Row */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-6">
+                <a 
+                  href="tel:+4746261942" 
+                  className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-8 py-4 rounded-xl text-center shadow-lg shadow-cyan-500/20 transition duration-300 flex items-center justify-center gap-2"
+                >
+                  <Phone className="h-5 w-5" />
+                  <span>Ring: +47 462 61 942</span>
+                </a>
+                <a 
+                  href="https://maps.google.com/?q=Hillev%C3%A5gsveien+93+4016+Stavanger" 
+                  target="_blank" 
+                  rel="noreferrer"
+                  className="bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-white font-bold px-8 py-4 rounded-xl text-center transition duration-300 flex items-center justify-center gap-2"
+                >
+                  <MapPin className="h-5 w-5 text-cyan-400" />
+                  <span>Veibeskrivelse</span>
+                </a>
               </div>
             </div>
 
-            {/* Mini contact form */}
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="rounded-3xl border border-white/10 bg-slate-950/80 p-7 backdrop-blur"
-            >
-              <h3 className="text-xl font-bold text-white">
-                Send oss en beskjed
-              </h3>
-              <p className="mt-1 text-sm text-slate-400">
-                Vi svarer vanligvis innen samme dag.
-              </p>
+            {/* Right: Map Viewport */}
+            <div className="lg:col-span-5 h-[350px] lg:h-[450px] w-full rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative">
+              <iframe 
+                src="https://maps.google.com/maps?q=Hillev%C3%A5gsveien%2093,%204016%20Stavanger&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                className="absolute inset-0 w-full h-full border-0"
+                title="MR BILSALG AS Beliggenhet"
+                allowFullScreen
+              />
+            </div>
 
-              <div className="mt-6 space-y-4">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Ditt navn
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Ola Nordmann"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Telefon
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+47 ..."
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Melding
-                  </label>
-                  <textarea
-                    rows={4}
-                    required
-                    placeholder="Fortell oss hva du ser etter..."
-                    className="w-full resize-none rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:bg-cyan-400"
-                >
-                  Send melding
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       </div>
