@@ -120,55 +120,7 @@ const cars = [
   },
 ];
 
-const testimonials = [
-  {
-    name: "Tommy Hansen",
-    text: "Kjøpte en VW Tiguan her, og jeg må si at servicen var topp. Alt gikk knirkefritt fra første møte til jeg kjørte bilen hjem. Anbefales på det sterkeste!",
-    rating: 5,
-  },
-  {
-    name: "Lise Sørensen",
-    text: "Den beste bilhandelen jeg noensinne har vært borti. Herlig og ærlig selger som tar seg tid til å svare på alle spørsmål. Fikk en flott bil til en rettferdig pris.",
-    rating: 5,
-  },
-  {
-    name: "Anders Kristiansen",
-    text: "Profesjonelt, trygt og ryddig. Innbytte av min gamle bil gikk smidig, og jeg fikk bedre tilbud enn hos andre forhandlere. Vil definitivt handle her igjen.",
-    rating: 5,
-  },
-  {
-    name: "Marit Olsen",
-    text: "Som første gangs bilkjøper var jeg veldig nervøs, men her ble jeg tatt godt vare på. Ingen press, ingen uoverensstemmelser - bare en trygg og oversiktelig prosess.",
-    rating: 5,
-  },
-];
 
-const steps = [
-  {
-    number: "01",
-    title: "Finn din drømmebil",
-    text: "Bla gjennom vårt utvalg på nett, eller ta kontakt for personlig veiledning. Vi hjelper deg å finne den bilen som passer dine behov og budsjett.",
-    icon: <Search className="h-7 w-7" />,
-  },
-  {
-    number: "02",
-    title: "Visning og prøvekjøring",
-    text: "Kom forbi for en uforpliktende visning og prøvekjøring. Vi går gjennom bilens historie, utstyr og tekniske forhold - helt uten stress.",
-    icon: <Car className="h-7 w-7" />,
-  },
-  {
-    number: "03",
-    title: "Finansiering & avtale",
-    text: "Trenger du lån eller innbytte? Vi ordner det enkelt og oversiktelig. Alle avtaler leses gjennom sammen, og du forstår hva du signerer.",
-    icon: <Wallet className="h-7 w-7" />,
-  },
-  {
-    number: "04",
-    title: "Levering & oppfølging",
-    text: "Bilen leveres EU-godkjent, registrert og fri for heftelser. Vi står til din disposisjon også etter kjøpet - fordi vi bryr oss om deg som kunde.",
-    icon: <Handshake className="h-7 w-7" />,
-  },
-];
 
 // ============================
 // LOGO COMPONENT
@@ -798,100 +750,7 @@ function Services() {
   );
 }
 
-// ============================
-// PROCESS
-// ============================
-function Process() {
-  return (
-    <section id="prosessen" className="relative bg-slate-900 py-24">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-400">
-            <ArrowRight className="h-3.5 w-3.5" /> Slik fungerer det
-          </div>
-          <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
-            Fra bildrøm til <span className="text-cyan-400">nøklene i hånden</span>
-          </h2>
-          <p className="mt-4 text-slate-400">
-            Å kjøpe bruktbil hos oss skal være enkelt og trygt. Her ser du
-            hele prosessen steg for steg.
-          </p>
-        </div>
 
-        <div className="relative mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step) => (
-            <div
-              key={step.number}
-              className="relative rounded-3xl border border-white/5 bg-slate-950 p-7 transition hover:border-cyan-500/30"
-            >
-              <div className="text-4xl font-black text-cyan-400/20">
-                {step.number}
-              </div>
-              <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
-                {step.icon}
-              </div>
-              <h3 className="mt-5 text-lg font-bold text-white">{step.title}</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-400">
-                {step.text}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ============================
-// TESTIMONIALS
-// ============================
-function Testimonials() {
-  return (
-    <section id="kunder" className="relative bg-slate-950 py-24">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.08),_transparent_50%)]" />
-      <div className="relative mx-auto max-w-7xl px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-400">
-            <Star className="h-3.5 w-3.5" /> Våre kunder
-          </div>
-          <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
-            Kunder som velger oss, velger{" "}
-            <span className="text-cyan-400">trygghet</span>
-          </h2>
-          <p className="mt-4 text-slate-400">
-            Vi er stolte av å ha fornøyde kunder som setter pris på å bli møtt
-            med ærlighet, service og kvalitet. Dette er noen av erfaringene deres.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
-          {testimonials.map((t) => (
-            <div
-              key={t.name}
-              className="relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-slate-900 to-slate-950 p-7"
-            >
-              <div className="flex items-center gap-1 text-amber-400">
-                {Array.from({ length: t.rating }).map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-current" />
-                ))}
-              </div>
-              <p className="mt-4 leading-relaxed text-slate-300">"{t.text}"</p>
-              <div className="mt-6 flex items-center gap-3 border-t border-white/5 pt-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-500/10 text-sm font-bold text-cyan-400 ring-1 ring-cyan-500/20">
-                  {t.name.charAt(0)}
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-white">{t.name}</div>
-                  <div className="text-xs text-slate-500">Verifisert kunde</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // ============================
 // CTA / CONTACT
@@ -1116,8 +975,6 @@ export default function App() {
         <About />
         <Cars />
         <Services />
-        <Process />
-        <Testimonials />
         <ContactCTA />
       </main>
       <Footer />
