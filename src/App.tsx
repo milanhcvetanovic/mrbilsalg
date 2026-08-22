@@ -10,6 +10,8 @@ import {
   Menu,
   X,
   ChevronRight,
+  ChevronLeft,
+  Loader2,
   ArrowRight,
   Handshake,
   Wallet,
@@ -34,8 +36,12 @@ const cars = [
     transmission: "Automat",
     fuel: "Diesel",
     price: "249 000 kr",
-    image:
+    image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1200&q=80",
+    images: [
       "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"
+    ]
   },
   {
     id: 2,
@@ -45,8 +51,12 @@ const cars = [
     transmission: "Automat",
     fuel: "Bensin",
     price: "319 000 kr",
-    image:
+    image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+    images: [
       "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80"
+    ]
   },
   {
     id: 3,
@@ -56,8 +66,12 @@ const cars = [
     transmission: "Automat",
     fuel: "Diesel",
     price: "399 000 kr",
-    image:
+    image: "https://images.unsplash.com/photo-1606664922998-f180063ea7d2?auto=format&fit=crop&w=1200&q=80",
+    images: [
       "https://images.unsplash.com/photo-1606664922998-f180063ea7d2?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80"
+    ]
   },
   {
     id: 4,
@@ -67,8 +81,12 @@ const cars = [
     transmission: "Automat",
     fuel: "Hybrid",
     price: "359 000 kr",
-    image:
+    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80",
+    images: [
       "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1621007947382-cc34aa864ee3?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80"
+    ]
   },
   {
     id: 5,
@@ -78,8 +96,12 @@ const cars = [
     transmission: "Automat",
     fuel: "Diesel",
     price: "289 000 kr",
-    image:
+    image: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80",
+    images: [
       "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1514316454349-750a7fd3da3a?auto=format&fit=crop&w=1200&q=80"
+    ]
   },
   {
     id: 6,
@@ -89,8 +111,12 @@ const cars = [
     transmission: "Automat",
     fuel: "Diesel",
     price: "379 000 kr",
-    image:
+    image: "https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1200&q=80",
+    images: [
       "https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1502161250241-479fc1f2db40?auto=format&fit=crop&w=1200&q=80"
+    ]
   },
 ];
 
@@ -469,9 +495,183 @@ function About() {
 }
 
 // ============================
+// CAR CARD SUBCOMPONENT
+// ============================
+interface CarType {
+  id: number | string;
+  name: string;
+  year: number;
+  km: string;
+  transmission: string;
+  fuel: string;
+  price: string;
+  image: string;
+  images?: string[];
+  link?: string;
+}
+
+function CarCard({ car }: { car: CarType }) {
+  const [imgIndex, setImgIndex] = useState(0);
+  const images = car.images && car.images.length > 0 ? car.images : [car.image];
+
+  const handlePrev = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setImgIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  };
+
+  const handleNext = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setImgIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  };
+
+  return (
+    <article
+      className="group overflow-hidden rounded-3xl border border-white/5 bg-slate-950 transition hover:-translate-y-1 hover:border-cyan-500/30 hover:shadow-xl hover:shadow-cyan-500/10 flex flex-col h-full"
+    >
+      {/* Image Gallery Container */}
+      <div className="relative overflow-hidden h-56 w-full group/image">
+        <img
+          src={images[imgIndex]}
+          alt={`${car.name} - bilde ${imgIndex + 1}`}
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        />
+        
+        {/* Navigation Arrows (only if multiple images exist) */}
+        {images.length > 1 && (
+          <>
+            <button
+              onClick={handlePrev}
+              className="absolute left-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 border border-white/10 text-white opacity-0 hover:bg-slate-950 transition duration-300 group-hover/image:opacity-100 focus:outline-none"
+              aria-label="Forrige bilde"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              onClick={handleNext}
+              className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 border border-white/10 text-white opacity-0 hover:bg-slate-950 transition duration-300 group-hover/image:opacity-100 focus:outline-none"
+              aria-label="Neste bilde"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </>
+        )}
+
+        {/* Status Tag */}
+        <div className="absolute top-4 left-4 rounded-full bg-cyan-500 px-3 py-1 text-xs font-bold text-slate-950">
+          Til salgs
+        </div>
+
+        {/* Price Tag */}
+        <div className="absolute bottom-4 right-4 rounded-xl bg-slate-950/80 px-3 py-1.5 text-sm font-bold text-white backdrop-blur border border-white/10">
+          {car.price}
+        </div>
+
+        {/* Carousel Dots Indicators */}
+        {images.length > 1 && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 bg-slate-950/50 px-2.5 py-1 rounded-full backdrop-blur-sm border border-white/5">
+            {images.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setImgIndex(idx);
+                }}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === imgIndex ? "w-4 bg-cyan-400" : "w-1.5 bg-white/40 hover:bg-white/60"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="p-6 flex flex-col flex-grow justify-between">
+        <div>
+          <h3 className="text-lg font-bold text-white line-clamp-1 group-hover:text-cyan-400 transition duration-300">{car.name}</h3>
+          
+          <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+            {[
+              { label: car.year.toString() + " modell" },
+              { label: car.km },
+              { label: car.transmission },
+              { label: car.fuel },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-slate-300 border border-white/5"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-400" />
+                <span className="truncate">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-center justify-between pt-4 border-t border-white/5">
+          <span className="text-xs text-slate-500">
+            {images.length > 1 ? `${images.length} bilder` : "Klikk for mer info"}
+          </span>
+          <a
+            href={car.link || "#kontakt"}
+            target={car.link ? "_blank" : undefined}
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-400 transition hover:gap-2.5"
+          >
+            Se annonse <ChevronRight className="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// ============================
 // CARS
 // ============================
 function Cars() {
+  const [activeCars, setActiveCars] = useState<CarType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    
+    if (isLocal) {
+      // Simulate slight network delay for premium loader experience locally
+      const timer = setTimeout(() => {
+        setActiveCars(cars);
+        setLoading(false);
+      }, 600);
+      return () => clearTimeout(timer);
+    } else {
+      // Production: Fetch live FINN.no listings from our secure PHP proxy
+      fetch('/api/cars.php')
+        .then((res) => {
+          if (!res.ok) throw new Error("Feil ved lasting av data");
+          return res.json();
+        })
+        .then((data) => {
+          if (Array.isArray(data)) {
+            setActiveCars(data);
+          } else {
+            throw new Error("Feil dataformat");
+          }
+          setLoading(false);
+        })
+        .catch((err) => {
+          console.error("FINN Integration Error:", err);
+          setError("Kunne ikke laste aktive FINN-annonser");
+          // Fallback to static mock data so the site never looks blank
+          setActiveCars(cars);
+          setLoading(false);
+        });
+    }
+  }, []);
+
   return (
     <section id="biler" className="relative bg-slate-900 py-24">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(34,211,238,0.06),_transparent_60%)]" />
@@ -490,56 +690,29 @@ function Cars() {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {cars.map((car) => (
-            <article
-              key={car.id}
-              className="group overflow-hidden rounded-3xl border border-white/5 bg-slate-950 transition hover:-translate-y-1 hover:border-cyan-500/30 hover:shadow-xl hover:shadow-cyan-500/10"
-            >
-              <div className="relative overflow-hidden">
-                <img
-                  src={car.image}
-                  alt={car.name}
-                  className="h-56 w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div className="absolute top-4 left-4 rounded-full bg-cyan-500 px-3 py-1 text-xs font-bold text-slate-950">
-                  Til salgs
-                </div>
-                <div className="absolute bottom-4 right-4 rounded-xl bg-slate-950/80 px-3 py-1.5 text-sm font-bold text-white backdrop-blur">
-                  {car.price}
-                </div>
+        {/* LOADING STATE */}
+        {loading ? (
+          <div className="mt-20 flex flex-col items-center justify-center space-y-4">
+            <Loader2 className="h-10 w-10 animate-spin text-cyan-400" />
+            <p className="text-slate-400 text-sm">Henter oppdaterte bilannonser fra FINN.no...</p>
+          </div>
+        ) : (
+          <>
+            {/* ERROR NOTIFICATION (only in production fallback) */}
+            {error && (
+              <div className="mt-8 mx-auto max-w-md rounded-2xl bg-amber-500/10 border border-amber-500/20 p-4 text-center text-amber-400 text-sm">
+                ⚠️ {error}. Viser demo-biler i stedet.
               </div>
-              <div className="p-6">
-                <h3 className="text-lg font-bold text-white">{car.name}</h3>
-                <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  {[
-                    { label: car.year.toString() + " modell" },
-                    { label: car.km },
-                    { label: car.transmission },
-                    { label: car.fuel },
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-slate-300"
-                    >
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-400" />
-                      <span className="truncate">{item.label}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-6 flex items-center justify-between">
-                  <span className="text-xs text-slate-500">Se bilen for mer info</span>
-                  <a
-                    href="#kontakt"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-400 transition hover:gap-2.5"
-                  >
-                    Vis mer <ChevronRight className="h-4 w-4" />
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+            )}
+
+            {/* CARS GRID */}
+            <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {activeCars.map((car) => (
+                <CarCard key={car.id} car={car} />
+              ))}
+            </div>
+          </>
+        )}
 
         <div className="mt-14 text-center">
           <a

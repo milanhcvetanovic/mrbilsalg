@@ -83,11 +83,17 @@ try {
         $fuel = $entry->xpath('.//finn:fuel') ? (string) $entry->xpath('.//finn:fuel')[0] : "";
         
         // Extract thumbnail/image
-        $image = "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=800"; // fallback
-        $media = $entry->xpath('.//atom:link[@rel="enclosure"]'); // common for attachments
+        $images = [];
+        $media = $entry->xpath('.//atom:link[@rel="enclosure"]');
         if (!empty($media)) {
-            $image = (string) $media[0]['href'];
+            foreach ($media as $item) {
+                $images[] = (string) $item['href'];
+            }
         }
+        if (empty($images)) {
+            $images = ["https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800"]; // fallback
+        }
+        $image = $images[0];
 
         $parsedCars[] = [
             "id" => $id,
@@ -98,6 +104,7 @@ try {
             "fuel" => $fuel,
             "price" => number_format((float)$price, 0, ',', ' ') . " kr",
             "image" => $image,
+            "images" => $images,
             "link" => $link
         ];
     }
