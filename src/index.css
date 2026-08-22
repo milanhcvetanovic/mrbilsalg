@@ -18,6 +18,18 @@ body {
   color: #fff;
 }
 
+/* Animated and glowing logo showcase classes */
+.logo-alive {
+  filter: drop-shadow(0 0 25px rgba(0, 210, 255, 0.4));
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+  100% { transform: translateY(0px); }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;

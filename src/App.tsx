@@ -302,15 +302,15 @@ function Hero() {
           </div>
         </div>
 
-        {/* Image */}
-        <div className="relative">
-          <div className="relative overflow-hidden rounded-3xl ring-1 ring-white/10 shadow-2xl shadow-black/50">
+        {/* Image / Glowing Logo Showcase */}
+        <div className="flex items-center justify-center relative">
+          <div className="absolute -inset-1 rounded-full bg-cyan-500/20 opacity-30 blur-3xl animate-pulse"></div>
+          <div className="relative flex flex-col items-center justify-center p-8 bg-slate-900/40 border border-white/5 rounded-[2.5rem] shadow-2xl backdrop-blur-md w-full max-w-md h-[400px] lg:h-[480px]">
             <img
-              src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=80"
-              alt="Moderne bil på veien"
-              className="h-[420px] w-full object-cover lg:h-[520px]"
+              src="/logo.png"
+              alt="MR BILSALG AS - Logo Showcase"
+              className="logo-alive max-w-[240px] sm:max-w-[280px] h-auto object-contain"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
           </div>
 
           {/* Floating card 1 */}
@@ -331,7 +331,7 @@ function Hero() {
             </div>
             <div>
               <div className="text-xs text-slate-400">Fornøyde kunder</div>
-              <div className="text-lg font-bold text-white">1000+</div>
+              <div className="text-lg font-bold text-white">100%</div>
             </div>
           </div>
         </div>
@@ -783,6 +783,19 @@ function ContactCTA() {
                   </div>
                 </div>
 
+                {/* Email */}
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
+                    <Mail className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">E-post</h4>
+                    <p className="mt-1 text-base font-extrabold text-cyan-400">
+                      <a href="mailto:post@mrbilsalg.no" className="hover:underline">post@mrbilsalg.no</a>
+                    </p>
+                  </div>
+                </div>
+
                 {/* Address */}
                 <div className="flex items-start gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20">
@@ -804,7 +817,7 @@ function ContactCTA() {
                   <div>
                     <h4 className="text-sm font-bold text-white uppercase tracking-wider">Foretak & Org.nr</h4>
                     <p className="mt-1 text-base text-slate-300">
-                      MR BILSALG AS (Org.nr: 932 461 749)
+                      MR BILSALG AS (Org.nr: 932 461 749 MVA)
                     </p>
                   </div>
                 </div>
@@ -855,20 +868,26 @@ function Footer() {
   return (
     <footer className="border-t border-white/5 bg-slate-950 py-14">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-10 md:grid-cols-4 items-center md:items-start">
-          <div className="md:col-span-2 flex flex-col items-center md:items-start text-center md:text-left">
+        <div className="grid gap-10 md:grid-cols-4 items-start text-center md:text-left">
+          {/* Column 1: Large Branding Badge */}
+          <div className="flex flex-col items-center md:items-start justify-center">
             <img src="/logo-large.png" alt="MR BILSALG AS - Kjøp, Salg, Innbytte" className="h-32 sm:h-40 w-auto object-contain -ml-2" />
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
+          </div>
+
+          {/* Column 2: About Text */}
+          <div className="flex flex-col items-center md:items-start">
+            <p className="text-sm leading-relaxed text-slate-400">
               Profesjonell bilforhandler med fokus på kvalitet, trygghet og
               kundetilfredshet. Vi gjør bilkjøpet enkelt og trygt - fra første
               møte til du kjører bilen hjem.
             </p>
             <div className="mt-5 flex items-center gap-2 text-sm text-slate-500 justify-center md:justify-start">
               <ShieldCheck className="h-4 w-4 text-cyan-400" />
-              MR Bilsalg AS · Org.nr. 932 461 749
+              MR Bilsalg AS · Org.nr. 932 461 749 MVA
             </div>
           </div>
 
+          {/* Column 3: Navigasjon */}
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-white">
               Navigasjon
@@ -881,6 +900,7 @@ function Footer() {
             </ul>
           </div>
 
+          {/* Column 4: Kontakt */}
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-white">
               Kontakt
@@ -900,7 +920,7 @@ function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 text-cyan-400" />
-                <span>Ta kontakt for oppmøte</span>
+                <span>Hillevågsveien 93, 4016 Stavanger</span>
               </li>
               <li className="flex items-start gap-2">
                 <Clock className="mt-0.5 h-4 w-4 text-cyan-400" />
