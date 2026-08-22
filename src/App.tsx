@@ -127,18 +127,8 @@ const cars = [
 // ============================
 function Logo() {
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 ring-2 ring-cyan-500/40 shadow-lg shadow-cyan-500/10">
-        <Car className="h-6 w-6 text-cyan-400" strokeWidth={2.2} />
-      </div>
-      <div className="leading-tight">
-        <div className="text-lg font-extrabold tracking-tight text-white">
-          MR <span className="text-cyan-400">BILSALG</span>
-        </div>
-        <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-400">
-          Kjøp · Salg · Innbytte
-        </div>
-      </div>
+    <div className="flex items-center">
+      <img src="/logo.png" alt="MR BILSALG AS Logo" className="h-12 sm:h-14 w-auto object-contain" />
     </div>
   );
 }
@@ -891,15 +881,15 @@ function Footer() {
   return (
     <footer className="border-t border-white/5 bg-slate-950 py-14">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <Logo />
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-400">
+        <div className="grid gap-10 md:grid-cols-4 items-center md:items-start">
+          <div className="md:col-span-2 flex flex-col items-center md:items-start text-center md:text-left">
+            <img src="/logo-large.png" alt="MR BILSALG AS - Kjøp, Salg, Innbytte" className="h-32 sm:h-40 w-auto object-contain -ml-2" />
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
               Profesjonell bilforhandler med fokus på kvalitet, trygghet og
               kundetilfredshet. Vi gjør bilkjøpet enkelt og trygt - fra første
               møte til du kjører bilen hjem.
             </p>
-            <div className="mt-5 flex items-center gap-2 text-sm text-slate-500">
+            <div className="mt-5 flex items-center gap-2 text-sm text-slate-500 justify-center md:justify-start">
               <ShieldCheck className="h-4 w-4 text-cyan-400" />
               MR Bilsalg AS · Org.nr. 932 461 749
             </div>
