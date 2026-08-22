@@ -160,8 +160,6 @@ function Navbar() {
     { label: "Om oss", href: "#om-oss" },
     { label: "Våre biler", href: "#biler" },
     { label: "Tjenester", href: "#tjenester" },
-    { label: "Prosessen", href: "#prosessen" },
-    { label: "Kunder", href: "#kunder" },
     { label: "Kontakt", href: "#kontakt" },
   ];
 
@@ -903,7 +901,7 @@ function Footer() {
             </p>
             <div className="mt-5 flex items-center gap-2 text-sm text-slate-500">
               <ShieldCheck className="h-4 w-4 text-cyan-400" />
-              MR Bilsalg AS · Org.nr. 999 999 999
+              MR Bilsalg AS · Org.nr. 932 461 749
             </div>
           </div>
 
@@ -915,8 +913,6 @@ function Footer() {
               <li><a href="#om-oss" className="hover:text-cyan-400">Om oss</a></li>
               <li><a href="#biler" className="hover:text-cyan-400">Våre biler</a></li>
               <li><a href="#tjenester" className="hover:text-cyan-400">Tjenester</a></li>
-              <li><a href="#prosessen" className="hover:text-cyan-400">Prosessen</a></li>
-              <li><a href="#kunder" className="hover:text-cyan-400">Kunder</a></li>
               <li><a href="#kontakt" className="hover:text-cyan-400">Kontakt</a></li>
             </ul>
           </div>
