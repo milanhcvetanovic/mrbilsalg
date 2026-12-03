@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import {
   Car,
   ShieldCheck,
-  Star,
   CheckCircle2,
   Phone,
   Mail,
@@ -21,8 +20,11 @@ import {
   Award,
   Clock,
   MessageCircle,
-  Search,
 } from "lucide-react";
+
+// Resolve assets and the PHP endpoint relative to this page, whether it is
+// served from /test/ or from the root of the domain.
+const siteUrl = (path: string) => new URL(path, document.baseURI).toString();
 
 // ============================
 // DATA
@@ -128,7 +130,7 @@ const cars = [
 function Logo() {
   return (
     <div className="flex items-center gap-3">
-      <img src="/logo.png" alt="MR BILSALG AS Logo" className="h-11 sm:h-13 w-auto object-contain" />
+      <img src={siteUrl("logo.png")} alt="MR BILSALG AS Logo" className="h-11 sm:h-13 w-auto object-contain" />
       <div className="flex flex-col text-left">
         <span className="text-base sm:text-lg font-black tracking-tight text-white leading-none">MR BILSALG AS</span>
         <span className="text-[10px] uppercase font-bold text-cyan-400 tracking-wider mt-1">KJØP • SALG • INNBYTE</span>
@@ -307,7 +309,7 @@ function Hero() {
           <div className="absolute -inset-1 rounded-full bg-cyan-500/20 opacity-30 blur-3xl animate-pulse"></div>
           <div className="relative flex flex-col items-center justify-center p-8 bg-slate-900/40 border border-white/5 rounded-[2.5rem] shadow-2xl backdrop-blur-md w-full max-w-md h-[400px] lg:h-[480px]">
             <img
-              src="/logo.png"
+              src={siteUrl("logo.png")}
               alt="MR BILSALG AS - Logo Showcase"
               className="logo-alive max-w-[240px] sm:max-w-[280px] h-auto object-contain"
             />
@@ -444,19 +446,54 @@ function About() {
 interface CarType {
   id: number | string;
   name: string;
-  year: number;
+  year: number | null;
   km: string;
   transmission: string;
   fuel: string;
   price: string;
   image: string;
   images?: string[];
+  hasGallery?: boolean;
   link?: string;
 }
 
 function CarCard({ car }: { car: CarType }) {
   const [imgIndex, setImgIndex] = useState(0);
-  const images = car.images && car.images.length > 0 ? car.images : [car.image];
+  const [loadedImages, setLoadedImages] = useState<string[]>(
+    () => car.images?.length ? car.images : car.image ? [car.image] : []
+  );
+  const [transmission, setTransmission] = useState(car.transmission);
+  const [galleryState, setGalleryState] = useState<"initial" | "loading" | "ready" | "error">("initial");
+  const images = loadedImages.length ? loadedImages : [siteUrl("logo.png")];
+
+  // The search feed includes only a preview. Fetch all images for a specific
+  // car when requested, rather than fetching every ad's gallery on page load.
+  const loadGallery = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (galleryState === "loading" || galleryState === "ready") return;
+    setGalleryState("loading");
+    try {
+      const url = new URL(siteUrl("api/cars.php"));
+      url.searchParams.set("id", String(car.id));
+      const response = await fetch(url.toString());
+      if (!response.ok) throw new Error(`FINN gallery HTTP ${response.status}`);
+      const data: { images?: unknown; transmission?: unknown } = await response.json();
+      if (!Array.isArray(data.images)) throw new Error("Ugyldig bildegalleri");
+      const newImages = data.images.filter(
+        (image): image is string => typeof image === "string" && image.startsWith("https://")
+      );
+      if (newImages.length) setLoadedImages(newImages);
+      if (typeof data.transmission === "string" && data.transmission) {
+        setTransmission(data.transmission);
+      }
+      setImgIndex(0);
+      setGalleryState("ready");
+    } catch (error) {
+      console.error("FINN gallery error:", error);
+      setGalleryState("error");
+    }
+  };
 
   const handlePrev = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -479,22 +516,35 @@ function CarCard({ car }: { car: CarType }) {
         <img
           src={images[imgIndex]}
           alt={`${car.name} - bilde ${imgIndex + 1}`}
+          loading="lazy"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
-        
+
+        {/* The search feed contains one thumbnail; request the full gallery on demand. */}
+        {car.hasGallery && galleryState !== "ready" && (
+          <button
+            type="button"
+            onClick={loadGallery}
+            disabled={galleryState === "loading"}
+            className="absolute right-3 top-3 z-10 rounded-full border border-white/15 bg-slate-950/85 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-70"
+          >
+            {galleryState === "loading" ? "Henter bilder…" : galleryState === "error" ? "Prøv bilder igjen" : "Vis flere bilder"}
+          </button>
+        )}
+
         {/* Navigation Arrows (only if multiple images exist) */}
         {images.length > 1 && (
           <>
             <button
               onClick={handlePrev}
-              className="absolute left-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 border border-white/10 text-white opacity-0 hover:bg-slate-950 transition duration-300 group-hover/image:opacity-100 focus:outline-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 border border-white/10 text-white opacity-100 hover:bg-slate-950 transition duration-300 sm:opacity-0 sm:group-hover/image:opacity-100 focus-visible:opacity-100"
               aria-label="Forrige bilde"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               onClick={handleNext}
-              className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 border border-white/10 text-white opacity-0 hover:bg-slate-950 transition duration-300 group-hover/image:opacity-100 focus:outline-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 border border-white/10 text-white opacity-100 hover:bg-slate-950 transition duration-300 sm:opacity-0 sm:group-hover/image:opacity-100 focus-visible:opacity-100"
               aria-label="Neste bilde"
             >
               <ChevronRight className="h-4 w-4" />
@@ -512,12 +562,14 @@ function CarCard({ car }: { car: CarType }) {
           {car.price}
         </div>
 
-        {/* Carousel Dots Indicators */}
+        {/* Many FINN ads have 30–40 photos; don't draw 40 dots over the car. */}
         {images.length > 1 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 bg-slate-950/50 px-2.5 py-1 rounded-full backdrop-blur-sm border border-white/5">
-            {images.map((_, idx) => (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 bg-slate-950/70 px-2.5 py-1 rounded-full backdrop-blur-sm border border-white/5">
+            {images.length <= 8 ? images.map((_, idx) => (
               <button
                 key={idx}
+                type="button"
+                aria-label={`Vis bilde ${idx + 1}`}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -527,7 +579,9 @@ function CarCard({ car }: { car: CarType }) {
                   idx === imgIndex ? "w-4 bg-cyan-400" : "w-1.5 bg-white/40 hover:bg-white/60"
                 }`}
               />
-            ))}
+            )) : (
+              <span className="px-1 text-xs text-white">{imgIndex + 1} / {images.length} bilder</span>
+            )}
           </div>
         )}
       </div>
@@ -539,13 +593,13 @@ function CarCard({ car }: { car: CarType }) {
           
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
             {[
-              { label: car.year.toString() + " modell" },
-              { label: car.km },
-              { label: car.transmission },
-              { label: car.fuel },
+              { key: "year", label: car.year ? `${car.year} modell` : "Årsmodell ikke oppgitt" },
+              { key: "km", label: car.km },
+              { key: "transmission", label: transmission },
+              { key: "fuel", label: car.fuel },
             ].map((item) => (
               <div
-                key={item.label}
+                key={item.key}
                 className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-slate-300 border border-white/5"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-400" />
@@ -557,7 +611,7 @@ function CarCard({ car }: { car: CarType }) {
 
         <div className="mt-6 flex items-center justify-between pt-4 border-t border-white/5">
           <span className="text-xs text-slate-500">
-            {images.length > 1 ? `${images.length} bilder` : "Klikk for mer info"}
+            {images.length > 1 ? `${images.length} bilder` : car.hasGallery && galleryState !== "ready" ? "Flere bilder tilgjengelig" : "1 bilde"}
           </span>
           <a
             href={car.link || "#kontakt"}
@@ -583,8 +637,11 @@ function Cars() {
 
   useEffect(() => {
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    
-    if (isLocal) {
+    // Opt in to real ads when testing a production build with a local PHP server.
+    // Vite's `npm run dev` cannot execute PHP, so it keeps showing demo cars by default.
+    const showLocalDemos = isLocal && new URLSearchParams(window.location.search).get('liveCars') !== '1';
+
+    if (showLocalDemos) {
       // Simulate slight network delay for premium loader experience locally
       const timer = setTimeout(() => {
         setActiveCars(cars);
@@ -593,9 +650,9 @@ function Cars() {
       return () => clearTimeout(timer);
     } else {
       // Production: Fetch live FINN.no listings from our secure PHP proxy
-      fetch('/api/cars.php')
+      fetch(siteUrl("api/cars.php"))
         .then((res) => {
-          if (!res.ok) throw new Error("Feil ved lasting av data");
+          if (!res.ok) throw new Error(`FINN API HTTP ${res.status}`);
           return res.json();
         })
         .then((data) => {
@@ -650,11 +707,15 @@ function Cars() {
             )}
 
             {/* CARS GRID */}
-            <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {activeCars.map((car) => (
-                <CarCard key={car.id} car={car} />
-              ))}
-            </div>
+            {activeCars.length ? (
+              <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {activeCars.map((car) => (
+                  <CarCard key={car.id} car={car} />
+                ))}
+              </div>
+            ) : (
+              <p className="mt-14 text-center text-slate-400">Ingen aktive bilannonser akkurat nå. Ta gjerne kontakt med oss!</p>
+            )}
           </>
         )}
 
@@ -871,7 +932,7 @@ function Footer() {
         <div className="grid gap-10 md:grid-cols-4 items-start text-center md:text-left">
           {/* Column 1: Large Branding Badge */}
           <div className="flex flex-col items-center md:items-start justify-center">
-            <img src="/logo-large.png" alt="MR BILSALG AS - Kjøp, Salg, Innbytte" className="h-32 sm:h-40 w-auto object-contain -ml-2" />
+            <img src={siteUrl("logo-large.png")} alt="MR BILSALG AS - Kjøp, Salg, Innbytte" className="h-32 sm:h-40 w-auto object-contain -ml-2" />
           </div>
 
           {/* Column 2: About Text */}

@@ -1,121 +1,271 @@
 <?php
 /**
- * FINN.no API Proxy for Mr Bilsalg
- * 
- * Securely fetches active car listings from api.finn.no using the dealer's private API key,
- * parses the Atom XML format, and returns clean, easy-to-use JSON to the React frontend.
- * 
- * Put this file in your project's "public/api/cars.php" folder so Vite copies it to "dist/api/cars.php".
+ * MR BILSALG AS — FINN.no listings proxy.
+ *
+ * GET /api/cars.php          List this dealer's active cars (one preview image per car).
+ * GET /api/cars.php?id=123   Load the full gallery for an active car on demand.
+ *
+ * Place mrbilsalg-finn.config.php ONE LEVEL ABOVE public_html (see README.md),
+ * or configure the FINN_API_KEY environment variable. Never commit the key.
  */
+declare(strict_types=1);
 
-// 1. Set Response Headers
-header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Origin: *"); // Optional: adjust to secure if needed
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
 
-// 2. Your Private FINN.no API Key (Keep this secret on the server!)
-// Replace 'YOUR_SECRET_API_KEY_HERE' with the token you get from Dealer Hub
-define('FINN_API_KEY', '59f74881-c8ad-4a65-b4df-bca149f635b9');
+const FINN_ORG_ID = '559131';
+const FINN_FEED_TTL = 600;     // 10 minutes
+const FINN_GALLERY_TTL = 3600; // 1 hour
+const ATOM_NS = 'http://www.w3.org/2005/Atom';
+const FINN_NS = 'http://xmlns.finn.no/atom-ad-extensions/1.0';
+const MEDIA_NS = 'http://search.yahoo.com/mrss/';
 
-// 3. Construct the API URL (e.g., fetching listings for your orgId)
-// Replace 'YOUR_ORG_ID' with your actual FINN organization ID
-$orgId = '559131'; 
-$apiUrl = "https://api.finn.no/v1/search/car-norway?orgId=" . $orgId;
-
-// 4. Initialize cURL request
-$ch = curl_init();
-curl_setopt($ch, CURLOPT_URL, $apiUrl);
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    "Authorization: Bearer " . FINN_API_KEY,
-    "Accept: application/atom+xml, application/xml"
-]);
-curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-
-$response = curl_exec($ch);
-$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
-
-// 5. Handle Errors
-if ($response === false || $httpCode !== 200) {
-    http_response_code(500);
-    echo json_encode([
-        "error" => "Kunne ikke hente data fra FINN.no API",
-        "http_code" => $httpCode,
-        "detail" => curl_error($ch)
-    ]);
+function sendJson(array $data, int $status = 200): void
+{
+    http_response_code($status);
+    header('Cache-Control: ' . ($status === 200 ? 'public, max-age=60' : 'no-store'));
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 
-// 6. Parse the Atom XML Feed
-try {
-    // Register the namespaces commonly used by FINN.no's hypermedia feed
-    $xml = new SimpleXMLElement($response);
-    $xml->registerXPathNamespace('atom', 'http://www.w3.org/2005/Atom');
-    // Often there is a custom FINN namespace, e.g., 'http://www.finn.no/developer/...'
-    $xml->registerXPathNamespace('finn', 'http://www.finn.no/developer/namespaces/');
-
-    $parsedCars = [];
-
-    // Atom feeds contain <entry> tags for each listing
-    $entries = $xml->xpath('//atom:entry');
-
-    foreach ($entries as $entry) {
-        // Register namespace on the individual entry for deep parsing
-        $entry->registerXPathNamespace('atom', 'http://www.w3.org/2005/Atom');
-        
-        // Extract basic Atom values
-        $id = (string) $entry->id;
-        $title = (string) $entry->title;
-        
-        // Find the canonical link to the actual FINN.no ad
-        $link = "";
-        $links = $entry->xpath('atom:link[@rel="alternate"]');
-        if (!empty($links)) {
-            $link = (string) $links[0]['href'];
-        }
-
-        // Extract custom FINN attributes (exact tags depend on the api.finn.no documentation)
-        // This is typical parsing for used cars
-        $price = $entry->xpath('.//finn:price') ? (string) $entry->xpath('.//finn:price')[0] : "Ring for pris";
-        $year = $entry->xpath('.//finn:year') ? (int) $entry->xpath('.//finn:year')[0] : null;
-        $mileage = $entry->xpath('.//finn:mileage') ? (string) $entry->xpath('.//finn:mileage')[0] . " km" : "";
-        $transmission = $entry->xpath('.//finn:transmission') ? (string) $entry->xpath('.//finn:transmission')[0] : "";
-        $fuel = $entry->xpath('.//finn:fuel') ? (string) $entry->xpath('.//finn:fuel')[0] : "";
-        
-        // Extract thumbnail/image
-        $images = [];
-        $media = $entry->xpath('.//atom:link[@rel="enclosure"]');
-        if (!empty($media)) {
-            foreach ($media as $item) {
-                $images[] = (string) $item['href'];
-            }
-        }
-        if (empty($images)) {
-            $images = ["https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800"]; // fallback
-        }
-        $image = $images[0];
-
-        $parsedCars[] = [
-            "id" => $id,
-            "name" => $title,
-            "year" => $year,
-            "km" => $mileage,
-            "transmission" => $transmission,
-            "fuel" => $fuel,
-            "price" => number_format((float)$price, 0, ',', ' ') . " kr",
-            "image" => $image,
-            "images" => $images,
-            "link" => $link
-        ];
+function getApiKey(): string
+{
+    $key = getenv('FINN_API_KEY');
+    if (is_string($key) && trim($key) !== '') {
+        return trim($key);
     }
 
-    // 7. Output clean JSON array
-    echo json_encode($parsedCars);
+    // DOCUMENT_ROOT is public_html for both / and /test/ installations.
+    $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+    if (!is_string($documentRoot) || $documentRoot === '') {
+        return '';
+    }
+    $configFile = dirname(rtrim($documentRoot, DIRECTORY_SEPARATOR)) . '/mrbilsalg-finn.config.php';
+    if (!is_file($configFile)) {
+        return '';
+    }
 
-} catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode([
-        "error" => "Feil ved parsing av XML data fra FINN.no",
-        "message" => $e->getMessage()
+    $config = require $configFile;
+    return is_array($config) && isset($config['api_key']) && is_string($config['api_key'])
+        ? trim($config['api_key']) : '';
+}
+
+function cachePath(string $name): string
+{
+    // Per-installation prefix; neither the API key nor API response goes in the path.
+    return sys_get_temp_dir() . '/mrbilsalg-finn-' . hash('sha256', __FILE__) . '-' . $name . '.json';
+}
+
+function readCache(string $name, int $ttl): ?array
+{
+    $path = cachePath($name);
+    if (!is_file($path) || time() - (int) @filemtime($path) >= $ttl) {
+        return null;
+    }
+    $data = json_decode((string) @file_get_contents($path), true);
+    return is_array($data) ? $data : null;
+}
+
+function saveCache(string $name, array $data): void
+{
+    $path = cachePath($name);
+    // An atomic rename avoids serving a partially-written feed to simultaneous visitors.
+    $temp = $path . '-' . bin2hex(random_bytes(4));
+    $encoded = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($encoded === false || @file_put_contents($temp, $encoded, LOCK_EX) === false) {
+        @unlink($temp);
+        return;
+    }
+    @chmod($temp, 0600);
+    if (!@rename($temp, $path)) {
+        @unlink($temp);
+    }
+}
+
+function isFinnApiUrl(string $url): bool
+{
+    $parts = parse_url($url);
+    return is_array($parts)
+        && ($parts['scheme'] ?? '') === 'https'
+        && in_array(strtolower($parts['host'] ?? ''), ['cache.api.finn.no', 'api.finn.no'], true)
+        && !isset($parts['port'])
+        && strpos($parts['path'] ?? '', '/iad/') === 0;
+}
+
+function finnGet(string $url, string $apiKey): string
+{
+    if (!isFinnApiUrl($url)) {
+        throw new RuntimeException('Invalid FINN API URL');
+    }
+    $ch = curl_init($url);
+    if ($ch === false) {
+        throw new RuntimeException('Could not initialize cURL');
+    }
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false, // Do not send the API key to redirect destinations.
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_HTTPHEADER => [
+            'x-FINN-apikey: ' . $apiKey,
+            'Accept: application/atom+xml',
+        ],
     ]);
+    $response = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+    curl_close($ch);
+    if ($response === false) {
+        throw new RuntimeException('FINN transport error: ' . $curlError);
+    }
+    if ($status !== 200) {
+        throw new RuntimeException('FINN returned HTTP ' . $status, $status);
+    }
+    return $response;
+}
+
+function atomXml(string $response): SimpleXMLElement
+{
+    $old = libxml_use_internal_errors(true);
+    try {
+        $xml = simplexml_load_string($response, 'SimpleXMLElement', LIBXML_NONET);
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($old);
+    }
+    if ($xml === false) {
+        throw new RuntimeException('FINN returned invalid XML');
+    }
+    $xml->registerXPathNamespace('atom', ATOM_NS);
+    $xml->registerXPathNamespace('finn', FINN_NS);
+    $xml->registerXPathNamespace('media', MEDIA_NS);
+    return $xml;
+}
+
+function xpathValue(SimpleXMLElement $node, string $query): string
+{
+    $matches = $node->xpath($query);
+    return $matches && isset($matches[0]) ? trim((string) $matches[0]) : '';
+}
+
+function imagesFromEntry(SimpleXMLElement $entry): array
+{
+    $images = [];
+    $nodes = $entry->xpath('./media:content[@medium="image"]');
+    foreach ($nodes ?: [] as $node) {
+        $url = trim((string) $node['url']);
+        // Images are served directly from FINN's CDN, never through our PHP proxy.
+        $parts = parse_url($url);
+        if (is_array($parts) && ($parts['scheme'] ?? '') === 'https'
+            && in_array(strtolower($parts['host'] ?? ''), ['images.finncdn.no', 'finncdn.no'], true)) {
+            $images[] = $url;
+        }
+    }
+    return array_values(array_unique($images));
+}
+
+function activeCars(string $apiKey): array
+{
+    $cached = readCache('feed', FINN_FEED_TTL);
+    if ($cached !== null && isset($cached['cars'], $cached['detailUrls'])) {
+        return $cached;
+    }
+
+    // The orgId is FINN's dealer identifier (not the company's organization number).
+    $url = 'https://cache.api.finn.no/iad/search/car-norway?orgId=' . FINN_ORG_ID . '&rows=100';
+    $feed = atomXml(finnGet($url, $apiKey));
+    $cars = [];
+    $detailUrls = [];
+    $entries = $feed->xpath('./atom:entry');
+    foreach ($entries ?: [] as $entry) {
+        $entry->registerXPathNamespace('atom', ATOM_NS);
+        $entry->registerXPathNamespace('finn', FINN_NS);
+        $entry->registerXPathNamespace('media', MEDIA_NS);
+
+        $id = xpathValue($entry, './finn:identifier');
+        if ($id === '') {
+            $id = preg_replace('/[^0-9]/', '', xpathValue($entry, './atom:id'));
+        }
+        if ($id === '' || !ctype_digit($id)) {
+            continue;
+        }
+
+        $detailUrl = xpathValue($entry, './atom:link[@rel="self"]/@href');
+        if (isFinnApiUrl($detailUrl) && strpos((string) parse_url($detailUrl, PHP_URL_PATH), '/iad/ad/') === 0) {
+            $detailUrls[$id] = $detailUrl;
+        }
+
+        $price = xpathValue($entry, './finn:adata/finn:price[@name="main"]/@value');
+        $year = xpathValue($entry, './finn:adata/finn:field[@name="year"]/@value');
+        $mileage = xpathValue($entry, './finn:adata/finn:field[@name="mileage"]/@value');
+        $images = imagesFromEntry($entry);
+        $adLink = xpathValue($entry, './atom:link[@rel="alternate"]/@href');
+        $adHost = parse_url($adLink, PHP_URL_HOST);
+        if (!in_array($adHost, ['www.finn.no', 'finn.no'], true) || parse_url($adLink, PHP_URL_SCHEME) !== 'https') {
+            $adLink = '';
+        }
+
+        $cars[] = [
+            'id' => $id,
+            'name' => xpathValue($entry, './atom:title') ?: 'Bil til salgs',
+            'year' => ctype_digit($year) ? (int) $year : null,
+            'km' => is_numeric($mileage) ? number_format((float) $mileage, 0, ',', ' ') . ' km' : 'Ikke oppgitt',
+            'transmission' => xpathValue($entry, './finn:adata/finn:field[@name="transmission"]/@value') ?: 'Ikke oppgitt',
+            // Some fields (e.g. fuel) are nested under an engine field.
+            'fuel' => xpathValue($entry, './finn:adata//finn:field[@name="fuel"]/@value') ?: 'Ikke oppgitt',
+            'price' => is_numeric($price) ? number_format((float) $price, 0, ',', ' ') . ' kr' : 'Ring for pris',
+            'image' => $images[0] ?? '',
+            'images' => $images,
+            'hasGallery' => isset($detailUrls[$id]),
+            'link' => $adLink,
+        ];
+    }
+    $data = ['cars' => $cars, 'detailUrls' => $detailUrls];
+    saveCache('feed', $data);
+    return $data;
+}
+
+try {
+    if (!function_exists('curl_init') || !function_exists('simplexml_load_string')) {
+        sendJson(['error' => 'PHP extensions cURL and SimpleXML are required'], 503);
+    }
+    $apiKey = getApiKey();
+    if ($apiKey === '') {
+        sendJson(['error' => 'FINN_API_KEY is not configured on the server'], 503);
+    }
+
+    $id = $_GET['id'] ?? null;
+    if ($id !== null && (!is_string($id) || !preg_match('/^[0-9]{1,16}$/D', $id))) {
+        sendJson(['error' => 'Invalid ad ID'], 400);
+    }
+
+    $feed = activeCars($apiKey);
+    if ($id === null) {
+        sendJson($feed['cars']);
+    }
+
+    // Gallery requests are restricted to IDs in this dealer's current search results.
+    if (!isset($feed['detailUrls'][$id])) {
+        sendJson(['error' => 'Ad not found among active cars'], 404);
+    }
+    $cachedGallery = readCache('gallery-' . $id, FINN_GALLERY_TTL);
+    if ($cachedGallery !== null) {
+        sendJson($cachedGallery);
+    }
+
+    $entry = atomXml(finnGet($feed['detailUrls'][$id], $apiKey));
+    $gallery = [
+        'images' => imagesFromEntry($entry),
+        'transmission' => xpathValue($entry, './finn:adata/finn:field[@name="transmission"]/@value'),
+    ];
+    saveCache('gallery-' . $id, $gallery);
+    sendJson($gallery);
+} catch (Throwable $e) {
+    // Keep the upstream response and the private API key out of public error output.
+    error_log('MR Bilsalg FINN proxy: ' . $e->getMessage());
+    $status = $e->getCode();
+    sendJson([
+        'error' => 'Kunne ikke hente aktive annonser fra FINN.no',
+        'upstream_status' => ($status >= 100 && $status <= 599) ? $status : null,
+    ], 502);
 }

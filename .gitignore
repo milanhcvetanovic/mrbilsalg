@@ -13,6 +13,9 @@ dist/
 dist-ssr/
 *.local
 
+# FINN credentials must never be committed.
+mrbilsalg-finn.config.php
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
