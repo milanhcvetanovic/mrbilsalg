@@ -21,7 +21,7 @@ Localhost intentionally shows demo cars: Vite cannot run PHP. To test real ads o
    ```
 
    If PHP is installed through XAMPP but not on `PATH`, replace `php` with `& "C:\xampp\php\php.exe"`.
-4. Open `http://127.0.0.1:8000/?liveCars=1`. The `?liveCars=1` flag opts into the real API only for this local PHP test. **Do not** use it with `npm run dev`, because Vite serves `cars.php` as a static file instead of executing it. Visit `http://127.0.0.1:8000/api/cars.php` to inspect the JSON directly. Stop the server with Ctrl+C; you can clear the key from that PowerShell session using `Remove-Item Env:FINN_API_KEY`.
+4. Open `http://127.0.0.1:8000/?liveCars=1`. The `?liveCars=1` flag opts into the real API only for this local PHP test. **Do not** use it with `npm run dev`, because Vite serves `cars.php` as a static file instead of executing it. Visit `http://127.0.0.1:8000/api/cars.php` to inspect the JSON directly. On a card, use **Vis flere bilder** for the photo carousel or **Se detaljer** for a larger gallery and the specifications/utstyr supplied by the FINN API. Stop the server with Ctrl+C; you can clear the key from that PowerShell session using `Remove-Item Env:FINN_API_KEY`.
 
 ## Deploy to Domene.no (`/test/` or `/`)
 
@@ -34,7 +34,7 @@ Localhost intentionally shows demo cars: Vite cannot run PHP. To test real ads o
    ```
 
    The website's `api/cars.php` reads this file via `dirname($_SERVER['DOCUMENT_ROOT'])`. Alternatively, set the `FINN_API_KEY` environment variable in your PHP hosting. Do not upload the config file into `public_html`, commit it to Git, or paste your key in frontend code.
-3. Visit `https://mrbilsalg.no/test/api/cars.php`. You should see a JSON array containing active cars, not an error object. If there are no ads, `[]` is normal. Click **Vis flere bilder** on a car to request its full gallery from `/test/api/cars.php?id=AD_ID` on demand.
+3. Visit `https://mrbilsalg.no/test/api/cars.php`. You should see a JSON array containing active cars, not an error object. If there are no ads, `[]` is normal. `/test/api/cars.php?id=AD_ID` returns photos and the FINN API's available **Spesifikasjoner**, equipment and description for an active ad; `?id=AD_ID&summary=1` returns only its gearbox for the four card tiles. Ad details are cached for an hour. Specifications absent from FINN's Atom API are omitted instead of guessed.
 
 If the JSON reports `FINN_API_KEY is not configured on the server`, check the config location and file name. If it reports `upstream_status: 401` or `403`, check the key and dealer access. Domene.no must have the PHP cURL and SimpleXML extensions enabled.
 

@@ -3,7 +3,8 @@
  * MR BILSALG AS — FINN.no listings proxy.
  *
  * GET /api/cars.php          List this dealer's active cars (one preview image per car).
- * GET /api/cars.php?id=123   Load the full gallery for an active car on demand.
+ * GET /api/cars.php?id=123   Load an active car's gallery and specifications.
+ * GET /api/cars.php?id=123&summary=1   Load the gearbox label only.
  *
  * Place mrbilsalg-finn.config.php ONE LEVEL ABOVE public_html (see README.md),
  * or configure the FINN_API_KEY environment variable. Never commit the key.
@@ -164,6 +165,96 @@ function imagesFromEntry(SimpleXMLElement $entry): array
     return array_values(array_unique($images));
 }
 
+function detailField(SimpleXMLElement $entry, string $name): string
+{
+    // $name is used only with fixed, internal field names, never user input.
+    return xpathValue($entry, './finn:adata/finn:field[@name="' . $name . '"]/@value');
+}
+
+function formattedNumber(string $value, string $unit = ''): string
+{
+    return is_numeric($value)
+        ? number_format((float) $value, 0, ',', ' ') . $unit
+        : '';
+}
+
+function adSpecifications(SimpleXMLElement $entry): array
+{
+    $engine = './finn:adata/finn:field[@name="engine"]/finn:field';
+    $weight = './finn:adata/finn:field[@name="weight"]/finn:field';
+    $price = './finn:adata/finn:price';
+    $volume = xpathValue($entry, $engine . '[@name="volume"]/@value');
+
+    // FINN's Atom fields are optional; emit only values actually present in the ad.
+    // Labels match the public FINN listing, but no content is scraped from its HTML.
+    $fields = [
+        ['Omregistrering', formattedNumber(xpathValue($entry, $price . '[@name="registration_tax"]/@value'), ' kr')],
+        ['Pris ekskl. omreg.', formattedNumber(xpathValue($entry, $price . '[@name="net"]/@value'), ' kr')],
+        ['Merke', detailField($entry, 'make')],
+        ['Modell', detailField($entry, 'model')],
+        ['Modellår', detailField($entry, 'year')],
+        ['Karosseri', detailField($entry, 'body_type')],
+        ['Drivstoff', xpathValue($entry, $engine . '[@name="fuel"]/@value')],
+        ['Effekt', formattedNumber(xpathValue($entry, $engine . '[@name="effect"]/@value'), ' hk')],
+        ['Slagvolum', $volume !== '' ? str_replace('.', ',', $volume) . ' L' : ''],
+        ['CO₂-utslipp', formattedNumber(detailField($entry, 'co2_emissions'), ' g/km')],
+        ['Kilometerstand', formattedNumber(detailField($entry, 'mileage'), ' km')],
+        ['Drivstofforbruk', detailField($entry, 'fuel_consumption')],
+        ['Girkasse', detailField($entry, 'transmission')],
+        ['Maksimal tilhengervekt', formattedNumber(detailField($entry, 'max_trailer_weight'), ' kg')],
+        ['Hjuldrift', detailField($entry, 'wheel_drive')],
+        ['Vekt', formattedNumber(xpathValue($entry, $weight . '[@name="main"]/@value'), ' kg')],
+        ['Seter', detailField($entry, 'seats')],
+        ['Dører', detailField($entry, 'doors')],
+        ['Størrelse på bagasjerom', formattedNumber(detailField($entry, 'trunk_size'), ' L')],
+        ['Farge', detailField($entry, 'exterior_color')],
+        ['Bilen står i', detailField($entry, 'car_location')],
+        ['Neste frist for EU-kontroll', detailField($entry, 'eu_check_next')],
+        ['Avgiftsklasse', detailField($entry, 'registration_class')],
+        ['Registreringsnummer', detailField($entry, 'registration_number')],
+        ['Chassis nr. (VIN)', detailField($entry, 'chassis_number')],
+        ['1. gang registrert', detailField($entry, 'first_registration')],
+        ['Garanti', detailField($entry, 'warranty')],
+        ['Garantiens varighet', formattedNumber(detailField($entry, 'warranty_duration'), ' måneder')],
+        ['Salgsform', detailField($entry, 'sales_form')],
+        ['Batterikapasitet', formattedNumber(detailField($entry, 'battery_capacity'), ' kWh')],
+        ['Rekkevidde', formattedNumber(detailField($entry, 'driving_range'), ' km')],
+        ['Antall eiere', detailField($entry, 'owners')],
+    ];
+    // Keep missing fields out; never infer a value not supplied by FINN.
+    $specifications = [];
+    foreach ($fields as [$label, $value]) {
+        if ($value !== '') {
+            $specifications[] = ['label' => $label, 'value' => $value];
+        }
+    }
+    return $specifications;
+}
+
+function adEquipment(SimpleXMLElement $entry): array
+{
+    $items = [];
+    $nodes = $entry->xpath('./finn:adata/finn:field[@name="equipment"]/finn:value');
+    foreach ($nodes ?: [] as $node) {
+        $value = trim((string) $node);
+        if ($value !== '') {
+            $items[] = $value;
+        }
+    }
+    return array_values(array_unique($items));
+}
+
+function adDescription(SimpleXMLElement $entry): string
+{
+    $raw = xpathValue($entry, './finn:adata/finn:field[@name="description"]');
+    // Treat seller-supplied HTML as plain text; React will escape it again.
+    $raw = preg_replace('~<br\\s*/?>|</(?:p|div|li|h[1-6])>~i', "\n", $raw);
+    $raw = strip_tags($raw);
+    $raw = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $raw = preg_replace('/[ \\t]+/u', ' ', $raw);
+    return trim((string) preg_replace('/\\n{3,}/', "\n\n", (string) $raw));
+}
+
 function activeCars(string $apiKey): array
 {
     $cached = readCache('feed', FINN_FEED_TTL);
@@ -248,18 +339,27 @@ try {
     if (!isset($feed['detailUrls'][$id])) {
         sendJson(['error' => 'Ad not found among active cars'], 404);
     }
-    $cachedGallery = readCache('gallery-' . $id, FINN_GALLERY_TTL);
-    if ($cachedGallery !== null) {
-        sendJson($cachedGallery);
+    // Version the cache key so a previously cached image-only reply cannot
+    // silently omit the new specifications after this release is deployed.
+    $details = readCache('details-v2-' . $id, FINN_GALLERY_TTL);
+    if ($details === null) {
+        $entry = atomXml(finnGet($feed['detailUrls'][$id], $apiKey));
+        $details = [
+            'images' => imagesFromEntry($entry),
+            'transmission' => detailField($entry, 'transmission'),
+            'modelSpec' => detailField($entry, 'model_spec'),
+            'specifications' => adSpecifications($entry),
+            'equipment' => adEquipment($entry),
+            'description' => adDescription($entry),
+        ];
+        saveCache('details-v2-' . $id, $details);
     }
-
-    $entry = atomXml(finnGet($feed['detailUrls'][$id], $apiKey));
-    $gallery = [
-        'images' => imagesFromEntry($entry),
-        'transmission' => xpathValue($entry, './finn:adata/finn:field[@name="transmission"]/@value'),
-    ];
-    saveCache('gallery-' . $id, $gallery);
-    sendJson($gallery);
+    // The lightweight response fills the gearbox tile on visible cards;
+    // the full photo list and ad details are fetched only when requested.
+    if (($_GET['summary'] ?? '') === '1') {
+        sendJson(['transmission' => $details['transmission']]);
+    }
+    sendJson($details);
 } catch (Throwable $e) {
     // Keep the upstream response and the private API key out of public error output.
     error_log('MR Bilsalg FINN proxy: ' . $e->getMessage());
