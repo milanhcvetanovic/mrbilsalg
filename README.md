@@ -2,6 +2,8 @@
 
 React / TypeScript / Vite frontend with a PHP proxy for the dealer's active FINN.no ads.
 
+The responsive hero uses two showroom photos plus a self-hosted muted background video. For replacing the temporary clips with your own optimized desktop/mobile videos, see [HERO_VIDEO_GUIDE.md](HERO_VIDEO_GUIDE.md).
+
 ## Run locally
 
 ```bash
@@ -25,7 +27,7 @@ Localhost intentionally shows demo cars: Vite cannot run PHP. To test real ads o
 
 ## Deploy to Domene.no (`/test/` or `/`)
 
-1. Run `npm run build` and upload **the contents of `dist/`** to `public_html/test/` (or to `public_html/` for the main site). Keep `api/cars.php` and the logo PNG files alongside `index.html`. Paths to the API and logos are relative to the page; do not edit the bundled JS to insert `/test`.
+1. Run `npm run build` and upload **the contents of `dist/`** to `public_html/test/` (or to `public_html/` for the main site). Include the complete `media/` directory (photos, poster, and both MP4 clips), `api/cars.php`, and the logo PNG files alongside `index.html`. Paths are relative to the page; do not edit the bundled JS to insert `/test`.
 2. In Domene.no File Manager, create a file named `mrbilsalg-finn.config.php` **one directory above** `public_html`, e.g. `/home/YOUR_ACCOUNT/mrbilsalg-finn.config.php`. Put this in it:
 
    ```php

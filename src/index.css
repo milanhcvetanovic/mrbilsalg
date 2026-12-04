@@ -30,6 +30,34 @@ body {
   100% { transform: translateY(0px); }
 }
 
+/* Two-photo hero: dissolve between scenes while the active photo drifts slowly. */
+.hero-slide {
+  opacity: 0;
+  transform: scale(1.025);
+  transition: opacity 1.25s ease-in-out;
+}
+
+/* Photo 1 stays visible underneath photo 2, so an undecoded second image
+   can never leave a blank hero during a cross-fade. */
+.hero-slide.is-base,
+.hero-slide.is-active {
+  opacity: 1;
+}
+
+.hero-slide.is-active {
+  animation: hero-photo-drift 6.5s ease-out both;
+}
+
+@keyframes hero-photo-drift {
+  from { transform: scale(1.025) translate3d(-0.5%, 0, 0); }
+  to { transform: scale(1.075) translate3d(0.5%, -0.5%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide { transition: none; }
+  .hero-slide.is-active, .logo-alive { animation: none; }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;

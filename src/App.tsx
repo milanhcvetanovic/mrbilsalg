@@ -20,6 +20,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import CarCard from "./components/CarCard";
+import { HeroBackgroundVideo, HeroPhotoShowcase } from "./components/HeroMedia";
 import type { CarType } from "./components/carTypes";
 import { siteUrl } from "./utils/siteUrl";
 
@@ -233,37 +234,30 @@ function Hero() {
   return (
     <section
       id="topp"
-      className="relative overflow-hidden bg-slate-950 pt-28 pb-24 sm:pt-32 sm:pb-32"
+      className="relative isolate overflow-hidden bg-slate-950 pb-20 pt-24 sm:pb-28 sm:pt-32"
     >
-      {/* Background gradient / grid */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.15),_transparent_50%)]" />
-      <div
-        className="absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-      <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl" />
-      <div className="absolute -top-20 right-0 h-96 w-96 rounded-full bg-cyan-500/5 blur-3xl" />
+      <HeroBackgroundVideo />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(34,211,238,0.13),_transparent_65%)]" />
+      <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl" />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
-        {/* Text */}
+      {/* On mobile the showroom photos come first; on desktop they sit left of the copy. */}
+      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-6 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-14">
+        <HeroPhotoShowcase />
+
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-400">
             <ShieldCheck className="h-3.5 w-3.5" />
             Trygg bilhandel siden dag ett
           </div>
 
-          <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl xl:text-6xl">
             Trygghet og tillit med{" "}
             <span className="bg-gradient-to-r from-cyan-400 to-sky-300 bg-clip-text text-transparent">
               hvert bilkjøp
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-200">
             Hos oss vil du møte en profesjonell bilforhandler som legger stor
             vekt på kvalitet, åpenhet og pålitelighet. Vi gjør bilkjøpet
             trygt og enkelt - slik at du som kunde føler deg ivaretatt gjennom
@@ -280,58 +274,35 @@ function Hero() {
             </a>
             <a
               href="#kontakt"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-7 py-3.5 text-base font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-slate-950/50 px-7 py-3.5 text-base font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
             >
               Kontakt oss
             </a>
           </div>
 
-          {/* Trust badges */}
-          <div className="mt-12 grid max-w-lg grid-cols-3 gap-4">
+          <div className="mt-10 grid max-w-lg grid-cols-3 gap-3">
             {[
               { label: "EU-godkjent", icon: <FileCheck className="h-5 w-5" /> },
               { label: "Fri for heftelser", icon: <ShieldCheck className="h-5 w-5" /> },
               { label: "Ferdig registrert", icon: <CheckCircle2 className="h-5 w-5" /> },
-            ].map((b) => (
-              <div key={b.label} className="flex items-center gap-2 text-sm text-slate-300">
-                <span className="text-cyan-400">{b.icon}</span>
-                <span className="leading-tight">{b.label}</span>
+            ].map((badge) => (
+              <div key={badge.label} className="flex items-center gap-2 text-sm text-slate-200">
+                <span className="shrink-0 text-cyan-400">{badge.icon}</span>
+                <span className="leading-tight">{badge.label}</span>
               </div>
             ))}
           </div>
-        </div>
 
-        {/* Image / Glowing Logo Showcase */}
-        <div className="flex items-center justify-center relative">
-          <div className="absolute -inset-1 rounded-full bg-cyan-500/20 opacity-30 blur-3xl animate-pulse"></div>
-          <div className="relative flex flex-col items-center justify-center p-8 bg-slate-900/40 border border-white/5 rounded-[2.5rem] shadow-2xl backdrop-blur-md w-full max-w-md h-[400px] lg:h-[480px]">
-            <img
-              src={siteUrl("logo.png")}
-              alt="MR BILSALG AS - Logo Showcase"
-              className="logo-alive max-w-[240px] sm:max-w-[280px] h-auto object-contain"
-            />
-          </div>
-
-          {/* Floating card 1 */}
-          <div className="absolute -bottom-6 -left-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-xl backdrop-blur">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
-              <Award className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-xs text-slate-400">Kundetilfredshet</div>
-              <div className="text-lg font-bold text-white">5,0 / 5,0 ★</div>
-            </div>
-          </div>
-
-          {/* Floating card 2 */}
-          <div className="absolute -top-6 -right-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-xl backdrop-blur">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-xs text-slate-400">Fornøyde kunder</div>
-              <div className="text-lg font-bold text-white">100%</div>
-            </div>
+          {/* Preserve the trust indicators without covering the new hero photos. */}
+          <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-xs text-slate-300">
+            <span className="inline-flex items-center gap-2">
+              <Award className="h-4 w-4 text-cyan-400" />
+              Kundetilfredshet <strong className="text-white">5,0 / 5,0 ★</strong>
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Users className="h-4 w-4 text-cyan-400" />
+              Fornøyde kunder <strong className="text-white">100%</strong>
+            </span>
           </div>
         </div>
       </div>
@@ -365,29 +336,24 @@ function About() {
     <section id="om-oss" className="relative bg-slate-950 py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid gap-16 lg:grid-cols-2 lg:items-center">
-          {/* Left - image collage */}
+          {/* The large brand logo now replaces the two placeholder photographs. */}
           <div className="relative">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-8 shadow-2xl sm:min-h-[420px]">
+              <div className="pointer-events-none absolute h-60 w-60 rounded-full bg-cyan-500/15 blur-3xl" />
               <img
-                src="https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=800&q=80"
-                alt="Bilverksted"
-                className="h-72 w-full rounded-3xl object-cover ring-1 ring-white/10"
-              />
-              <img
-                src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80"
-                alt="Nøkkeloverdragelse"
-                className="mt-12 h-72 w-full rounded-3xl object-cover ring-1 ring-white/10"
+                src={siteUrl("logo.png")}
+                alt="MR BILSALG AS – kjøp, salg og innbytte"
+                loading="lazy"
+                className="logo-alive relative z-10 h-auto w-full max-w-[270px] object-contain sm:max-w-[340px]"
               />
             </div>
-            <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 rounded-2xl border border-cyan-500/30 bg-slate-900 px-6 py-4 shadow-xl">
-              <div className="flex items-center gap-3">
-                <Clock className="h-6 w-6 text-cyan-400" />
-                <div>
-                  <div className="text-xs uppercase tracking-wider text-slate-400">
-                    Rask & effektiv prosess
-                  </div>
-                  <div className="font-bold text-white">Ofte ferdig på samme dag</div>
+            <div className="mt-5 inline-flex items-center gap-3 rounded-2xl border border-cyan-500/20 bg-slate-900 px-5 py-3 shadow-xl">
+              <Clock className="h-6 w-6 shrink-0 text-cyan-400" />
+              <div>
+                <div className="text-xs uppercase tracking-wider text-slate-400">
+                  Rask & effektiv prosess
                 </div>
+                <div className="font-bold text-white">Ofte ferdig på samme dag</div>
               </div>
             </div>
           </div>
