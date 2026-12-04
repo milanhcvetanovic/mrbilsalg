@@ -20,7 +20,7 @@ public/media/hero-mobile.mp4
 public/media/hero-poster.webp
 ```
 
-The **foreground photos are separate** (`public/media/showroom-1.webp` and `showroom-2.webp`); replacing only the videos will not change the slideshow. On narrow viewports the code selects `hero-mobile.mp4`; on wider screens it selects `hero-desktop.mp4`. Autoplay uses `muted`, `loop`, and `playsInline`. The video is optional decoration: if autoplay fails, the poster and foreground photos still render. Reduced-motion and data-saving visitors get the poster rather than a downloaded background video.
+The **foreground photos are separate** (`public/media/showroom-1.webp` and `showroom-2.webp`); replacing only the videos will not change the slideshow. They rotate automatically, with photo navigation and a pause/play button **inside the image**. On narrow viewports the code selects `hero-mobile.mp4`; on wider screens it selects `hero-desktop.mp4`. Autoplay uses `muted`, `loop`, and `playsInline`. The video is optional decoration: if autoplay fails, the poster and foreground photos still render. Reduced-motion and data-saving visitors get the poster instead of a downloaded **background video**; the foreground slideshow can always be paused with its on-image button.
 
 ## Example conversion with FFmpeg on Windows
 
