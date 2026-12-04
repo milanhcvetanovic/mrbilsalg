@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import CarCard from "./components/CarCard";
 import { HeroBackgroundVideo, HeroPhotoShowcase } from "./components/HeroMedia";
+import SellCarWizard from "./components/SellCarWizard";
 import type { CarType } from "./components/carTypes";
 import { siteUrl } from "./utils/siteUrl";
 
@@ -154,6 +155,7 @@ function Navbar() {
     { label: "Om oss", href: "#om-oss" },
     { label: "Våre biler", href: "#biler" },
     { label: "Tjenester", href: "#tjenester" },
+    { label: "Selg din bil", href: "#selg-din-bil" },
     { label: "Kontakt", href: "#kontakt" },
   ];
 
@@ -743,6 +745,7 @@ function Footer() {
               <li><a href="#om-oss" className="hover:text-cyan-400">Om oss</a></li>
               <li><a href="#biler" className="hover:text-cyan-400">Våre biler</a></li>
               <li><a href="#tjenester" className="hover:text-cyan-400">Tjenester</a></li>
+              <li><a href="#selg-din-bil" className="hover:text-cyan-400">Selg din bil</a></li>
               <li><a href="#kontakt" className="hover:text-cyan-400">Kontakt</a></li>
             </ul>
           </div>
@@ -802,6 +805,7 @@ export default function App() {
         <About />
         <Cars />
         <Services />
+        <SellCarWizard />
         <ContactCTA />
       </main>
       <Footer />

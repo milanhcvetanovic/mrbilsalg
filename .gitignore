@@ -13,8 +13,9 @@ dist/
 dist-ssr/
 *.local
 
-# FINN credentials must never be committed.
+# Server credentials must never be committed.
 mrbilsalg-finn.config.php
+mrbilsalg-sell-car.config.php
 
 # Editor directories and files
 .vscode/*
