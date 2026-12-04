@@ -327,28 +327,33 @@ function About() {
         <div className="grid gap-16 lg:grid-cols-2 lg:items-center">
           {/* The large brand logo now replaces the two placeholder photographs. */}
           <div className="relative">
-            <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-8 shadow-2xl sm:min-h-[420px]">
-              <div className="pointer-events-none absolute h-60 w-60 rounded-full bg-cyan-500/15 blur-3xl" />
-              <img
-                src={siteUrl("logo.png")}
-                alt="MR BILSALG AS – kjøp, salg og innbytte"
-                loading="lazy"
-                className="logo-alive relative z-10 h-auto w-full max-w-[270px] object-contain sm:max-w-[340px]"
-              />
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="flex min-w-0 items-start gap-3 rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-lg">
-                <Award className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
-                <div className="min-w-0">
-                  <div className="text-xs leading-tight text-slate-400">Kundetilfredshet</div>
-                  <div className="mt-1 font-bold text-white">5,0 / 5,0 <span className="text-amber-300">★</span></div>
+            <div className="relative">
+              <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-8 shadow-2xl sm:min-h-[420px]">
+                <div className="pointer-events-none absolute h-60 w-60 rounded-full bg-cyan-500/15 blur-3xl" />
+                <img
+                  src={siteUrl("logo.png")}
+                  alt="MR BILSALG AS – kjøp, salg og innbytte"
+                  loading="lazy"
+                  className="logo-alive relative z-10 h-auto w-full max-w-[270px] object-contain sm:max-w-[340px]"
+                />
+              </div>
+              {/* Floating trust badges: match their former logo-overlay positions. */}
+              <div className="absolute -bottom-6 -left-5 z-20 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/95 p-3 shadow-xl backdrop-blur sm:-left-6 sm:p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400 sm:h-11 sm:w-11">
+                  <Award className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xs text-slate-400">Kundetilfredshet</div>
+                  <div className="text-base font-bold text-white sm:text-lg">5,0 / 5,0 ★</div>
                 </div>
               </div>
-              <div className="flex min-w-0 items-start gap-3 rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-lg">
-                <Users className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
-                <div className="min-w-0">
-                  <div className="text-xs leading-tight text-slate-400">Fornøyde kunder</div>
-                  <div className="mt-1 font-bold text-white">100%</div>
+              <div className="absolute -right-5 -top-6 z-20 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/95 p-3 shadow-xl backdrop-blur sm:-right-6 sm:p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400 sm:h-11 sm:w-11">
+                  <Users className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xs text-slate-400">Fornøyde kunder</div>
+                  <div className="text-base font-bold text-white sm:text-lg">100%</div>
                 </div>
               </div>
             </div>
