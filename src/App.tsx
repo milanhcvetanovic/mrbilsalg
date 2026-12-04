@@ -357,7 +357,7 @@ function About() {
                 </div>
               </div>
             </div>
-            <div className="mt-4 inline-flex items-center gap-3 rounded-2xl border border-cyan-500/20 bg-slate-900 px-5 py-3 shadow-xl">
+            <div className="mt-8 inline-flex items-center gap-3 rounded-2xl border border-cyan-500/20 bg-slate-900 px-5 py-3 shadow-xl">
               <Clock className="h-6 w-6 shrink-0 text-cyan-400" />
               <div>
                 <div className="text-xs uppercase tracking-wider text-slate-400">
