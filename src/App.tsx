@@ -293,17 +293,6 @@ function Hero() {
             ))}
           </div>
 
-          {/* Preserve the trust indicators without covering the new hero photos. */}
-          <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-xs text-slate-300">
-            <span className="inline-flex items-center gap-2">
-              <Award className="h-4 w-4 text-cyan-400" />
-              Kundetilfredshet <strong className="text-white">5,0 / 5,0 ★</strong>
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Users className="h-4 w-4 text-cyan-400" />
-              Fornøyde kunder <strong className="text-white">100%</strong>
-            </span>
-          </div>
         </div>
       </div>
     </section>
@@ -347,7 +336,23 @@ function About() {
                 className="logo-alive relative z-10 h-auto w-full max-w-[270px] object-contain sm:max-w-[340px]"
               />
             </div>
-            <div className="mt-5 inline-flex items-center gap-3 rounded-2xl border border-cyan-500/20 bg-slate-900 px-5 py-3 shadow-xl">
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="flex min-w-0 items-start gap-3 rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-lg">
+                <Award className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
+                <div className="min-w-0">
+                  <div className="text-xs leading-tight text-slate-400">Kundetilfredshet</div>
+                  <div className="mt-1 font-bold text-white">5,0 / 5,0 <span className="text-amber-300">★</span></div>
+                </div>
+              </div>
+              <div className="flex min-w-0 items-start gap-3 rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-lg">
+                <Users className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
+                <div className="min-w-0">
+                  <div className="text-xs leading-tight text-slate-400">Fornøyde kunder</div>
+                  <div className="mt-1 font-bold text-white">100%</div>
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 inline-flex items-center gap-3 rounded-2xl border border-cyan-500/20 bg-slate-900 px-5 py-3 shadow-xl">
               <Clock className="h-6 w-6 shrink-0 text-cyan-400" />
               <div>
                 <div className="text-xs uppercase tracking-wider text-slate-400">

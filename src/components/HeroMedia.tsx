@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { siteUrl } from "../utils/siteUrl";
 
 const slides = [
@@ -10,6 +9,14 @@ const slides = [
   {
     src: "media/showroom-2.webp",
     alt: "To biler i MR Bilsalg AS sitt utstillingslokale",
+  },
+  {
+    src: "media/showroom-3.webp",
+    alt: "Tre biler i MR Bilsalg AS sitt utstillingslokale",
+  },
+  {
+    src: "media/showroom-4.webp",
+    alt: "Tre Tesla-biler i MR Bilsalg AS sitt utstillingslokale",
   },
 ];
 
@@ -94,18 +101,15 @@ export function HeroBackgroundVideo() {
 /** Two showroom photos: continuous automatic cross-fade and a slow cinematic zoom. */
 export function HeroPhotoShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [manualChange, setManualChange] = useState(0);
 
-  // Keep the timer independent of the background video's playback and of
-  // OS motion settings. Users can pause the slideshow right on the photo.
+  // Rotate continuously; the small image dots remain available for direct selection.
   useEffect(() => {
-    if (paused) return;
     const timer = window.setInterval(() => {
       setActiveIndex((index) => (index + 1) % slides.length);
     }, 4200);
     return () => window.clearInterval(timer);
-  }, [paused, manualChange]);
+  }, [manualChange]);
 
   const showSlide = (index: number) => {
     setActiveIndex((index + slides.length) % slides.length);
@@ -129,23 +133,6 @@ export function HeroPhotoShowcase() {
       ))}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/65 to-transparent" />
 
-      <button
-        type="button"
-        onClick={() => showSlide(activeIndex - 1)}
-        aria-label="Forrige bilde"
-        className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 text-white opacity-100 transition hover:bg-slate-950/85 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:opacity-0 sm:group-hover/showcase:opacity-100 sm:focus-visible:opacity-100"
-      >
-        <ChevronLeft className="h-5 w-5" />
-      </button>
-      <button
-        type="button"
-        onClick={() => showSlide(activeIndex + 1)}
-        aria-label="Neste bilde"
-        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 text-white opacity-100 transition hover:bg-slate-950/85 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:opacity-0 sm:group-hover/showcase:opacity-100 sm:focus-visible:opacity-100"
-      >
-        <ChevronRight className="h-5 w-5" />
-      </button>
-
       <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-slate-950/65 px-3 py-2 backdrop-blur-sm" aria-label="Velg bilde">
         {slides.map((slide, index) => (
           <button
@@ -158,15 +145,6 @@ export function HeroPhotoShowcase() {
           />
         ))}
       </div>
-      <button
-        type="button"
-        onClick={() => setPaused((value) => !value)}
-        aria-label={paused ? "Start automatisk bildefremvisning" : "Pause automatisk bildefremvisning"}
-        title={paused ? "Start bildefremvisning" : "Pause bildefremvisning"}
-        className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/65 text-white backdrop-blur-sm transition hover:bg-slate-950/85 focus-visible:outline-2 focus-visible:outline-cyan-400"
-      >
-        {paused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
-      </button>
     </div>
   );
 }

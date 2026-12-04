@@ -2,7 +2,7 @@
 
 React / TypeScript / Vite frontend with a PHP proxy for the dealer's active FINN.no ads.
 
-The responsive hero uses two showroom photos plus a self-hosted muted background video. For replacing the temporary clips with your own optimized desktop/mobile videos, see [HERO_VIDEO_GUIDE.md](HERO_VIDEO_GUIDE.md).
+The responsive hero cycles through four showroom photos plus a self-hosted muted background video. For replacing the temporary clips with your own optimized desktop/mobile videos, see [HERO_VIDEO_GUIDE.md](HERO_VIDEO_GUIDE.md).
 
 ## Run locally
 
